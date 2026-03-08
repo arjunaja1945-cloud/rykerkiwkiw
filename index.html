@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kesalahan - Premium Analytics</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('https://cdn.areabermain.club/assets/cdn/az9/2025/06/27/20250627/3b100661e3a9f0498ccaf1d50e4cc9fc/wdbos-bgnew-2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+        }
+
+        .dashboard-container {
+            padding: 24px 32px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            height: 60px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .date-badge {
+            background: rgba(255, 215, 0, 0.15);
+            padding: 12px 24px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-title {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 215, 0, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gold;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .stat-detail {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Tab Navigation */
+        .tab-container {
+            margin-bottom: 25px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: gold;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: gold;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .tab-btn:hover {
+            color: gold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: #1a1a1a;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #1a1a1a;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #1a1a1a;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f43b47 0%, #453a94 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            width: 300px;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-box button {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Paste Data Section */
+        .paste-section {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 25px;
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .paste-header h3 {
+            color: gold;
+            font-size: 20px;
+        }
+
+        .paste-area {
+            width: 100%;
+            min-height: 250px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            font-family: monospace;
+        }
+
+        .paste-area:focus {
+            outline: none;
+            border-color: gold;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .paste-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .format-example {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            border-left: 3px solid gold;
+        }
+
+        .format-example pre {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            color: gold;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Table */
+        .table-container {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        td {
+            padding: 15px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ff8a80;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffe082;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .badge-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #a5d6a7;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .badge-danger {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ff8a80;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .badge-tier1 {
+            background: rgba(76, 175, 80, 0.2);
+            color: #a5d6a7;
+        }
+
+        .badge-tier2 {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffe082;
+        }
+
+        .badge-tier3 {
+            background: rgba(255, 87, 34, 0.2);
+            color: #ffab91;
+        }
+
+        .badge-tier4 {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ff8a80;
+        }
+
+        .badge-tier5 {
+            background: rgba(183, 28, 28, 0.3);
+            color: #ff5252;
+            border: 1px solid rgba(255, 82, 82, 0.4);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Individual Bonus Table */
+        .individual-bonus-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-top: 30px;
+        }
+
+        .individual-bonus-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .individual-bonus-header h3 {
+            color: gold;
+        }
+
+        .bonus-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .summary-card .label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        .summary-card .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: gold;
+            margin-top: 5px;
+        }
+
+        /* Tier Info */
+        .tier-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tier-box {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .tier-box.tier1 {
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .tier-box.tier2 {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .tier-box.tier3 {
+            background: rgba(255, 87, 34, 0.15);
+            border: 1px solid rgba(255, 87, 34, 0.3);
+        }
+
+        .tier-box.tier4 {
+            background: rgba(244, 67, 54, 0.15);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .tier-box.tier5 {
+            background: rgba(183, 28, 28, 0.2);
+            border: 1px solid rgba(183, 28, 28, 0.4);
+        }
+
+        .tier-box .tier-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .tier-box .tier-desc {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .tier-box .tier-potongan {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            border-left-color: #4caf50;
+        }
+
+        .alert-error {
+            border-left-color: #f44336;
+        }
+
+        .alert-warning {
+            border-left-color: #ff9800;
+        }
+
+        .alert-info {
+            border-left-color: #2196f3;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            width: 600px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            color: gold;
+        }
+
+        .modal input,
+        .modal textarea,
+        .modal select {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .modal input:focus,
+        .modal textarea:focus,
+        .modal select:focus {
+            outline: none;
+            border-color: gold;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .search-box input {
+                width: 200px;
+            }
+
+            .bonus-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-buttons {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-section">
+                <img src="https://cdn.areabermain.club/assets/cdn/az9/2025/06/27/20250627/38e4b17889d4c2aa8a39086d48204ae4/logo-5.png"
+                    alt="Logo" class="logo">
+                <h1 class="title">DASHBOARD KESALAHAN</h1>
+                <div id="syncStatusBadge"
+                    style="font-size: 12px; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.6);">
+                    <i class="fas fa-check-circle"></i> Tersimpan Lokal
+                </div>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Kesalahan</span>
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+                <div class="stat-value" id="totalErrors">0</div>
+                <div class="stat-detail">Semua data error</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Petugas</span>
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="stat-value" id="totalOfficers">0</div>
+                <div class="stat-detail">Yang melakukan kesalahan</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Kode Unik</span>
+                    <div class="stat-icon"><i class="fas fa-code"></i></div>
+                </div>
+                <div class="stat-value" id="totalCodes">0</div>
+                <div class="stat-detail">Kode kesalahan</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Bonus Dibayar</span>
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                </div>
+                <div class="stat-value" id="totalBonusPaid">Rp 0</div>
+                <div class="stat-detail">Setelah potongan individu</div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('paste')" id="tabPasteBtn">
+                    <i class="fas fa-paste"></i> Paste Data
+                </button>
+                <button class="tab-btn" onclick="switchTab('dashboard')" id="tabDashboardBtn">
+                    <i class="fas fa-table"></i> Data Kesalahan
+                </button>
+                <button class="tab-btn" onclick="switchTab('bonus')" id="tabBonusBtn">
+                    <i class="fas fa-calculator"></i> Rekap Bonus Individu
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 1: Paste Data -->
+        <div class="tab-content active" id="tabPaste">
+            <div class="paste-section">
+                <div class="paste-header">
+                    <h3><i class="fas fa-paste"></i> Paste Data Kesalahan</h3>
+                    <span class="badge badge-warning">Format: Tanggal [TAB] Nama & Paspor [TAB] Link [TAB] Keterangan
+                        [TAB] Kode</span>
+                </div>
+
+                <textarea class="paste-area" id="pasteData" placeholder="Contoh format (gunakan TAB atau spasi):
+1 January 2026	ADVENT TRI DERMAWAN GEA X2812498	https://sleekshot.app/v/FLdarkF2VLSi	Salah respon	T865XB3ETM
+1 January 2026	BUDI SANTOSO B1234567	https://sleekshot.app/v/example	Tidak teliti	ABC123XYZ"></textarea>
+
+                <div class="paste-actions">
+                    <button class="btn btn-info" onclick="clearPasteArea()">
+                        <i class="fas fa-eraser"></i> Bersihkan
+                    </button>
+                    <button class="btn btn-success" onclick="processPastedData()">
+                        <i class="fas fa-play"></i> Proses Data
+                    </button>
+                    <button class="btn btn-primary" onclick="loadSamplePaste()">
+                        <i class="fas fa-file-alt"></i> Load Contoh
+                    </button>
+                </div>
+
+                <div class="format-example">
+                    <strong><i class="fas fa-lightbulb"></i> Format Baru (Mendukung Header Tanggal):</strong><br>
+                    Anda bisa mempaste tanggal di satu baris, lalu data di baris berikutnya:<br>
+                    <pre>1 January 2026
+NAMA PASPOR	LINK	KETERANGAN	KODE</pre>
+                    <small><i class="fas fa-info-circle"></i> Gunakan TAB atau spasi ganda untuk memisahkan kolom
+                        data.</small>
+                </div>
+                <div id="pasteStatus" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Dashboard Data Kesalahan -->
+        <div class="tab-content" id="tabDashboard">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="openAddModal()">
+                        <i class="fas fa-plus-circle"></i> Tambah Data
+                    </button>
+                    <button class="btn btn-warning" onclick="openEditModal()">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteSelected()">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                    <button class="btn" onclick="exportData()">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                    <button class="btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-primary" onclick="syncToGoogleSheets()" id="syncBtn">
+                        <i class="fas fa-cloud-upload-alt"></i> Sync to Sheets
+                    </button>
+                    <button class="btn" onclick="openSettingsModal()" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Cari nama, paspor, kode..." onkeyup="searchData()">
+                    <button><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <!-- Table Data -->
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 30px"><input type="checkbox" id="selectAll" onclick="toggleAll()"></th>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Nama</th>
+                            <th>Nomor Paspor</th>
+                            <th>Link Kesalahan</th>
+                            <th>Keterangan</th>
+                            <th>Kode Kesalahan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 3: Rekap Bonus Individu -->
+        <div class="tab-content" id="tabBonus">
+            <div class="individual-bonus-section">
+                <div class="individual-bonus-header">
+                    <h3><i class="fas fa-users-cog"></i> Rekap Bonus Per Individu</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-info" onclick="exportBonusData()">
+                            <i class="fas fa-file-export"></i> Export Rekap
+                        </button>
+                        <button class="btn" onclick="calculateAllBonuses()">
+                            <i class="fas fa-sync-alt"></i> Hitung Ulang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tier Info -->
+                <div class="tier-info">
+                    <div class="tier-box tier1">
+                        <div class="tier-title">Tier 1</div>
+                        <div class="tier-desc">1-25</div>
+                        <div class="tier-potongan">0%</div>
+                        <small>Rp 30,000,000</small>
+                    </div>
+                    <div class="tier-box tier2">
+                        <div class="tier-title">Tier 2</div>
+                        <div class="tier-desc">26-40</div>
+                        <div class="tier-potongan">15%</div>
+                        <small>Rp 25,500,000</small>
+                    </div>
+                    <div class="tier-box tier3">
+                        <div class="tier-title">Tier 3</div>
+                        <div class="tier-desc">41-55</div>
+                        <div class="tier-potongan">30%</div>
+                        <small>Rp 21,000,000</small>
+                    </div>
+                    <div class="tier-box tier4">
+                        <div class="tier-title">Tier 4</div>
+                        <div class="tier-desc">56-70</div>
+                        <div class="tier-potongan">50%</div>
+                        <small>Rp 15,000,000</small>
+                    </div>
+                    <div class="tier-box tier5">
+                        <div class="tier-title">Tier 5</div>
+                        <div class="tier-desc">71-85</div>
+                        <div class="tier-potongan">75%</div>
+                        <small>Rp 7,500,000</small>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="bonus-summary">
+                    <div class="summary-card">
+                        <div class="label">Total Petugas</div>
+                        <div class="value" id="summaryTotalOfficers">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="label">Total Bonus Dibayarkan</div>
+                        <div class="value" id="summaryTotalBonus">Rp 0</div>
+                    </div>
+                </div>
+
+                <!-- Table Rekap Individu -->
+                <div class="table-container">
+                    <table id="bonusTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Petugas</th>
+                                <th>Jumlah Kesalahan</th>
+                                <th>Tier</th>
+                                <th>Bonus Dasar</th>
+                                <th>Potongan</th>
+                                <th>Bonus Bersih</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bonusTableBody">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Data -->
+    <div class="modal" id="dataModal">
+        <div class="modal-content">
+            <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Tambah Data Kesalahan</h3>
+            <input type="text" id="modalName" placeholder="Nama Lengkap">
+            <input type="text" id="modalPassport" placeholder="Nomor Paspor">
+            <input type="url" id="modalLink" placeholder="Link Kesalahan">
+            <input type="text" id="modalErrorCode" placeholder="Kode Kesalahan (contoh: T865XB3ETM)">
+            <textarea id="modalDescription" placeholder="Keterangan Kesalahan" rows="2"></textarea>
+            <input type="text" id="modalDate" placeholder="Tanggal (contoh: 1 January 2026)">
+            <div class="modal-buttons">
+                <button class="btn btn-success" onclick="saveData()">Simpan</button>
+                <button class="btn" onclick="closeModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Modal Settings -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-cog"></i> Settings & Sync</h3>
+            <p style="margin-bottom: 15px; font-size: 14px; color: rgba(255,255,255,0.7);">
+                Masukkan URL Google Apps Script Web App untuk mensinkronisasi data ke Google Sheets.
+            </p>
+            <label style="display: block; margin-bottom: 5px; font-size: 14px;">GAS Web App URL:</label>
+            <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec">
+            <div class="modal-buttons">
+                <button class="btn btn-success" onclick="saveSettings()">Simpan</button>
+                <button class="btn" onclick="closeSettingsModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Array
+        let errorData = [];
+        let currentEditId = null;
+        const BASE_BONUS = 30000000; // Rp 30,000,000
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            updateDate();
+            loadFromLocalStorage(); // Load real data instead of sample
+        });
+
+        // STORAGE FUNCTIONS
+        let syncTimeout = null;
+
+        function saveToLocalStorage() {
+            localStorage.setItem('errorDashboardData', JSON.stringify(errorData));
+            const syncUrl = document.getElementById('syncUrl')?.value || localStorage.getItem('errorDashboardSyncUrl');
+            if (syncUrl) {
+                localStorage.setItem('errorDashboardSyncUrl', syncUrl);
+
+                // Trigger auto-sync with debounce (2 seconds)
+                updateSyncStatus('pending');
+                if (syncTimeout) clearTimeout(syncTimeout);
+                syncTimeout = setTimeout(() => {
+                    syncToGoogleSheets(true); // true means silent/auto sync
+                }, 2000);
+            }
+        }
+
+        function updateSyncStatus(status) {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!badge) return;
+
+            switch (status) {
+                case 'pending':
+                    badge.innerHTML = '<i class="fas fa-clock"></i> Akan Sinkron...';
+                    badge.style.color = 'gold';
+                    badge.style.borderColor = 'rgba(255, 215, 0, 0.3)';
+                    break;
+                case 'syncing':
+                    badge.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mensinkronisasi...';
+                    badge.style.color = '#4facfe';
+                    badge.style.borderColor = 'rgba(79, 172, 254, 0.3)';
+                    break;
+                case 'success':
+                    badge.innerHTML = '<i class="fas fa-check-circle"></i> Tersinkron ke Sheets';
+                    badge.style.color = '#4caf50';
+                    badge.style.borderColor = 'rgba(76, 175, 80, 0.3)';
+                    setTimeout(() => {
+                        badge.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan Lokal';
+                        badge.style.color = 'rgba(255,255,255,0.6)';
+                        badge.style.borderColor = 'rgba(255,255,255,0.1)';
+                    }, 5000);
+                    break;
+                case 'error':
+                    badge.innerHTML = '<i class="fas fa-exclamation-circle"></i> Gagal Sinkron';
+                    badge.style.color = '#f44336';
+                    badge.style.borderColor = 'rgba(244, 67, 54, 0.3)';
+                    break;
+            }
+        }
+
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('errorDashboardData');
+            const savedSyncUrl = localStorage.getItem('errorDashboardSyncUrl');
+
+            if (savedSyncUrl) {
+                // Initialize settings modal if it exists
+                const urlInput = document.getElementById('syncUrl');
+                if (urlInput) urlInput.value = savedSyncUrl;
+            }
+
+            if (savedData) {
+                try {
+                    errorData = JSON.parse(savedData);
+                    renderTable();
+                    updateStats();
+                    calculateAllBonuses();
+                } catch (e) {
+                    console.error("Failed to parse saved data:", e);
+                    loadSampleData();
+                }
+            } else {
+                loadSampleData();
+            }
+        }
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.add('active');
+            document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}Btn`).classList.add('active');
+
+            if (tabName === 'dashboard') {
+                renderTable();
+            } else if (tabName === 'bonus') {
+                renderBonusTable();
+            }
+        }
+
+        // Load Sample Data
+        function loadSampleData() {
+            errorData = [
+                { id: 1, name: 'ADVENT TRI DERMAWAN GEA', passport: 'X2812498', link: 'https://sleekshot.app/v/FLdarkF2VLSi', description: 'Salah respon', errorCode: 'T865XB3ETM', date: '1 January 2026', selected: false },
+                { id: 2, name: 'BUDI SANTOSO', passport: 'B1234567', link: 'https://example.com/1', description: 'Tidak teliti', errorCode: 'ABC123XYZ', date: '1 January 2026', selected: false },
+                { id: 3, name: 'BUDI SANTOSO', passport: 'B1234567', link: 'https://example.com/2', description: 'Salah informasi', errorCode: 'DEF456UVW', date: '1 January 2026', selected: false },
+                { id: 4, name: 'BUDI SANTOSO', passport: 'B1234567', link: 'https://example.com/3', description: 'Fatal', errorCode: 'GHI789RST', date: '1 January 2026', selected: false }
+            ];
+            renderTable();
+            updateStats();
+            calculateAllBonuses();
+        }
+
+        // PROCESS PASTED DATA - FIXED UNTUK FORMAT SPASI
+        function processPastedData() {
+            const pasteData = document.getElementById('pasteData').value.trim();
+            const statusDiv = document.getElementById('pasteStatus');
+
+            if (!pasteData) {
+                showPasteStatus('error', 'Tidak ada data yang di-paste!');
+                return;
+            }
+
+            try {
+                const lines = pasteData.split('\n');
+                const newData = [];
+                let successCount = 0;
+                let errorCount = 0;
+                let lastDate = '';
+
+                // Regex untuk mendeteksi baris tanggal saja (misal: 1 January 2026)
+                const dateRegex = /^\d{1,2}\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}$/i;
+
+                lines.forEach((line, index) => {
+                    const rawLine = line.trim();
+                    if (!rawLine) return;
+
+                    // 1. Cek apakah ini baris tanggal
+                    if (dateRegex.test(rawLine)) {
+                        lastDate = rawLine;
+                        return;
+                    }
+
+                    // 2. Jika bukan tanggal, ini adalah baris data
+                    // Coba split dengan TAB terlebih dahulu
+                    let parts = line.split('\t').map(p => p.trim()).filter(p => p);
+
+                    // Jika split TAB kurang dari 4 kolom, coba parsing cerdas (pakai spasi ganda)
+                    if (parts.length < 4) {
+                        parts = rawLine.split(/\s{2,}/).map(p => p.trim()).filter(p => p);
+                    }
+
+                    if (parts.length >= 4) {
+                        try {
+                            // [Nama & Paspor] [Link] [Keterangan] [Kode]
+                            const namaPasporRaw = parts[0];
+                            const link = parts[1];
+                            const keterangan = parts[2];
+                            const kode = parts[3];
+
+                            let nama = namaPasporRaw;
+                            let paspor = '-';
+
+                            // Ekstraksi paspor (Huruf + Angka, misal X2812498)
+                            const passportMatch = namaPasporRaw.match(/\b([A-Z][0-9]{6,8})\b/i);
+                            if (passportMatch) {
+                                paspor = passportMatch[1].toUpperCase();
+                                nama = namaPasporRaw.replace(passportMatch[0], '').trim();
+                            }
+
+                            newData.push({
+                                id: Date.now() + index + successCount,
+                                name: nama || 'Tanpa Nama',
+                                passport: paspor,
+                                link: link,
+                                description: keterangan,
+                                errorCode: kode,
+                                date: lastDate || 'Unknown Date',
+                                selected: false
+                            });
+
+                            successCount++;
+
+                        } catch (e) {
+                            console.error('Error parsing line:', line, e);
+                            errorCount++;
+                        }
+                    } else {
+                        errorCount++;
+                        console.log('Baris tidak lengkap:', line);
+                    }
+                });
+
+                if (newData.length > 0) {
+                    errorData = [...errorData, ...newData];
+                    showPasteStatus('success', `Berhasil memproses ${successCount} data! ${errorCount > 0 ? errorCount + ' baris gagal.' : ''}`);
+                    document.getElementById('pasteData').value = '';
+                    updateStats();
+                    calculateAllBonuses();
+                    setTimeout(() => {
+                        switchTab('dashboard');
+                        renderTable();
+                        saveToLocalStorage(); // Auto-save after batch process
+                    }, 1000);
+                } else {
+                    showPasteStatus('error', 'Format salah. Sertakan baris tanggal (misal: 1 January 2026) sebelum baris data.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showPasteStatus('error', 'Gagal memproses data: ' + error.message);
+            }
+        }
+        function loadSamplePaste() {
+            const sampleData = `1 January 2026\tADVENT TRI DERMAWAN GEA X2812498\thttps://sleekshot.app/v/FLdarkF2VLSi\tSalah respon\tT865XB3ETM
+1 January 2026\tBUDI SANTOSO B1234567\thttps://example.com/error1\tTidak teliti\tABC123XYZ
+1 January 2026\tBUDI SANTOSO B1234567\thttps://example.com/error2\tSalah informasi\tDEF456UVW
+1 January 2026\tBUDI SANTOSO B1234567\thttps://example.com/error3\tFatal\tGHI789RST
+2 January 2026\tDIAZ HERMAWAN X2726247\thttps://sleekshot.app/v/Dfkw17Tq53UT\tTidak teliti\tTB0FCU1X3H
+2 January 2026\tDIVA DAWWAS C8993300\thttps://sleekshot.app/v/FDOJzeU6SfOn\tTidak melakukan pengecekan\tTB0FDXJW7D
+2 January 2026\tDIVA DAWWAS C8993300\thttps://sleekshot.app/v/w2BqXVLUazzb\tSalah respon\tTB0GF6O8CD`;
+
+            document.getElementById('pasteData').value = sampleData;
+            showPasteStatus('info', 'Sample data telah di-load. Klik "Proses Data" untuk menambahkan.');
+        }
+
+        function clearPasteArea() {
+            document.getElementById('pasteData').value = '';
+            showPasteStatus('info', 'Area paste telah dibersihkan.');
+        }
+
+        function showPasteStatus(type, message) {
+            const statusDiv = document.getElementById('pasteStatus');
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+
+            statusDiv.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas ${icons[type] || 'fa-info-circle'}"></i> ${message}
+                </div>
+            `;
+
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Render Table Data Kesalahan
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (errorData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px;">Tidak ada data. Silakan paste data di tab "Paste Data".</td></tr>';
+                return;
+            }
+
+            errorData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleSelect(${item.id})"></td>
+                    <td>${index + 1}</td>
+                    <td>${item.date || '-'}</td>
+                    <td>${item.name || '-'}</td>
+                    <td>${item.passport || '-'}</td>
+                    <td>${item.link ? `<a href="${item.link}" target="_blank" style="color: #4facfe;">Lihat Link</a>` : '-'}</td>
+                    <td>${item.description || '-'}</td>
+                    <td><span class="badge badge-error">${item.errorCode || '-'}</span></td>
+                    <td class="action-cell">
+                        <button class="icon-btn" onclick="editItem(${item.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="icon-btn" onclick="deleteItem(${item.id})" title="Hapus"><i class="fas fa-trash"></i></button>
+                        <button class="icon-btn" onclick="viewItem(${item.id})" title="Detail"><i class="fas fa-eye"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // RENDER BONUS PER INDIVIDU
+        function renderBonusTable() {
+            const tbody = document.getElementById('bonusTableBody');
+            tbody.innerHTML = '';
+
+            // Group by name
+            const groupedByName = {};
+
+            errorData.forEach(item => {
+                if (!groupedByName[item.name]) {
+                    groupedByName[item.name] = {
+                        name: item.name,
+                        passport: item.passport,
+                        count: 0,
+                        errors: []
+                    };
+                }
+                groupedByName[item.name].count++;
+                groupedByName[item.name].errors.push(item);
+            });
+
+            const sortedNames = Object.keys(groupedByName).sort();
+            let totalBonusPaid = 0;
+
+            sortedNames.forEach((name, index) => {
+                const data = groupedByName[name];
+                const errorCount = data.count;
+
+                // Determine tier and deduction
+                let tier = 1;
+                let deductionPercentage = 0;
+                let bonusNet = BASE_BONUS;
+                let tierClass = 'badge-tier1';
+
+                if (errorCount <= 25) {
+                    tier = 1;
+                    deductionPercentage = 0;
+                    bonusNet = BASE_BONUS;
+                    tierClass = 'badge-tier1';
+                } else if (errorCount <= 40) {
+                    tier = 2;
+                    deductionPercentage = 15;
+                    bonusNet = BASE_BONUS * (1 - (deductionPercentage / 100));
+                    tierClass = 'badge-tier2';
+                } else if (errorCount <= 55) {
+                    tier = 3;
+                    deductionPercentage = 30;
+                    bonusNet = BASE_BONUS * (1 - (deductionPercentage / 100));
+                    tierClass = 'badge-tier3';
+                } else if (errorCount <= 70) {
+                    tier = 4;
+                    deductionPercentage = 50;
+                    bonusNet = BASE_BONUS * (1 - (deductionPercentage / 100));
+                    tierClass = 'badge-tier4';
+                } else {
+                    tier = 5;
+                    deductionPercentage = 75;
+                    bonusNet = BASE_BONUS * (1 - (deductionPercentage / 100));
+                    tierClass = 'badge-tier5';
+                }
+
+                const potongan = BASE_BONUS - bonusNet;
+                totalBonusPaid += bonusNet;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${name}</strong><br><small style="color: rgba(255,255,255,0.5);">${data.passport || '-'}</small></td>
+                    <td><span class="badge badge-error">${errorCount}</span></td>
+                    <td><span class="badge ${tierClass}">Tier ${tier} (${errorCount} error)</span></td>
+                    <td>${formatRupiah(BASE_BONUS)}</td>
+                    <td class="${deductionPercentage > 0 ? 'stat-change' : ''}">${deductionPercentage > 0 ? formatRupiah(potongan) + ' (' + deductionPercentage + '%)' : 'Rp 0'}</td>
+                    <td><strong style="color: gold;">${formatRupiah(bonusNet)}</strong></td>
+                    <td>
+                        <button class="icon-btn" onclick="showIndividualDetail('${name}')" title="Detail"><i class="fas fa-search"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Update summary
+            document.getElementById('summaryTotalOfficers').textContent = sortedNames.length;
+            document.getElementById('summaryTotalBonus').textContent = formatRupiah(totalBonusPaid);
+            document.getElementById('totalBonusPaid').textContent = formatRupiah(totalBonusPaid);
+        }
+
+        function showIndividualDetail(name) {
+            const items = errorData.filter(item => item.name === name);
+            if (items.length === 0) return;
+
+            const errorCount = items.length;
+            let tier = 1;
+            if (errorCount > 40) tier = 3;
+            else if (errorCount > 25) tier = 2;
+
+            let detailHtml = `
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                    <h4 style="color: gold; margin-bottom: 10px;">${name}</h4>
+                    <p>Nomor Paspor: ${items[0].passport || '-'}</p>
+                    <p>Total Kesalahan: <span class="badge badge-error">${errorCount}</span></p>
+                    <p>Tier: <span class="badge ${tier === 1 ? 'badge-tier1' : tier === 2 ? 'badge-tier2' : 'badge-tier3'}">Tier ${tier}</span></p>
+                </div>
+                <table style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Kode</th>
+                            <th>Keterangan</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            items.forEach((item, idx) => {
+                detailHtml += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${item.date}</td>
+                        <td><span class="badge badge-error">${item.errorCode}</span></td>
+                        <td>${item.description}</td>
+                        <td><a href="${item.link}" target="_blank" style="color: #4facfe;">Link</a></td>
+                    </tr>
+                `;
+            });
+
+            detailHtml += `</tbody></table>`;
+
+            document.getElementById('detailContent').innerHTML = detailHtml;
+            document.getElementById('detailModalTitle').innerHTML = `<i class="fas fa-user"></i> Detail Kesalahan: ${name}`;
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // Update Statistics
+        function updateStats() {
+            const totalErrors = errorData.length;
+            const totalOfficers = new Set(errorData.map(item => item.name)).size;
+            const totalCodes = new Set(errorData.map(item => item.errorCode).filter(code => code)).size;
+
+            document.getElementById('totalErrors').textContent = totalErrors;
+            document.getElementById('totalOfficers').textContent = totalOfficers;
+            document.getElementById('totalCodes').textContent = totalCodes;
+        }
+
+        function calculateAllBonuses() {
+            renderBonusTable();
+            updateStats();
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Search Function
+        function searchData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // Modal Functions
+        function openAddModal() {
+            currentEditId = null;
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Tambah Data Kesalahan';
+            document.getElementById('modalName').value = '';
+            document.getElementById('modalPassport').value = '';
+            document.getElementById('modalLink').value = '';
+            document.getElementById('modalErrorCode').value = '';
+            document.getElementById('modalDescription').value = '';
+            document.getElementById('modalDate').value = '1 January 2026';
+            document.getElementById('dataModal').style.display = 'flex';
+        }
+
+        function openEditModal() {
+            const selected = errorData.find(item => item.selected);
+            if (!selected) {
+                alert('Pilih data yang akan diedit!');
+                return;
+            }
+            editItem(selected.id);
+        }
+
+        function editItem(id) {
+            const item = errorData.find(i => i.id === id);
+            if (item) {
+                currentEditId = id;
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Data Kesalahan';
+                document.getElementById('modalName').value = item.name;
+                document.getElementById('modalPassport').value = item.passport;
+                document.getElementById('modalLink').value = item.link;
+                document.getElementById('modalErrorCode').value = item.errorCode || '';
+                document.getElementById('modalDescription').value = item.description;
+                document.getElementById('modalDate').value = item.date;
+                document.getElementById('dataModal').style.display = 'flex';
+            }
+        }
+
+        function viewItem(id) {
+            const item = errorData.find(i => i.id === id);
+            alert(`
+📋 DETAIL DATA:
+================
+👤 Nama: ${item.name}
+🆔 Paspor: ${item.passport}
+🔗 Link: ${item.link || '-'}
+📝 Keterangan: ${item.description || '-'}
+🔢 Kode: ${item.errorCode || '-'}
+📅 Tanggal: ${item.date}
+            `);
+        }
+
+        function saveData() {
+            const name = document.getElementById('modalName').value;
+            const passport = document.getElementById('modalPassport').value;
+            const link = document.getElementById('modalLink').value;
+            const errorCode = document.getElementById('modalErrorCode').value;
+            const description = document.getElementById('modalDescription').value;
+            const date = document.getElementById('modalDate').value;
+
+            if (!name || !passport) {
+                alert('Nama dan Nomor Paspor harus diisi!');
+                return;
+            }
+
+            if (currentEditId) {
+                const index = errorData.findIndex(i => i.id === currentEditId);
+                errorData[index] = { ...errorData[index], name, passport, link, description, errorCode, date };
+            } else {
+                const newId = Date.now();
+                errorData.push({ id: newId, name, passport, link, description, errorCode, date, selected: false });
+            }
+
+            closeModal();
+            renderTable();
+            updateStats();
+            calculateAllBonuses();
+            saveToLocalStorage(); // Auto-save after mutation
+        }
+
+        function deleteItem(id) {
+            if (confirm('Yakin ingin menghapus data ini?')) {
+                errorData = errorData.filter(item => item.id !== id);
+                renderTable();
+                updateStats();
+                calculateAllBonuses();
+                saveToLocalStorage(); // Auto-save after mutation
+            }
+        }
+
+        function deleteSelected() {
+            const selectedIds = errorData.filter(item => item.selected).map(item => item.id);
+            if (selectedIds.length === 0) {
+                alert('Pilih data yang akan dihapus!');
+                return;
+            }
+
+            if (confirm(`Yakin ingin menghapus ${selectedIds.length} data?`)) {
+                errorData = errorData.filter(item => !item.selected);
+                renderTable();
+                updateStats();
+                calculateAllBonuses();
+                saveToLocalStorage(); // Auto-save after mutation
+            }
+        }
+
+        function refreshData() {
+            renderTable();
+            updateStats();
+            calculateAllBonuses();
+            showPasteStatus('success', 'Data berhasil direfresh!');
+        }
+
+        function closeModal() {
+            document.getElementById('dataModal').style.display = 'none';
+        }
+
+        function toggleSelect(id) {
+            const item = errorData.find(i => i.id === id);
+            if (item) {
+                item.selected = !item.selected;
+            }
+        }
+
+        function toggleAll() {
+            const selectAll = document.getElementById('selectAll').checked;
+            errorData.forEach(item => item.selected = selectAll);
+            renderTable();
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(errorData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            const exportFileDefaultName = `data-kesalahan-${new Date().toISOString().split('T')[0]}.json`;
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            showPasteStatus('success', 'Data berhasil diexport!');
+        }
+
+        function exportBonusData() {
+            const groupedByName = {};
+            errorData.forEach(item => {
+                if (!groupedByName[item.name]) {
+                    groupedByName[item.name] = {
+                        name: item.name,
+                        passport: item.passport,
+                        count: 0
+                    };
+                }
+                groupedByName[item.name].count++;
+            });
+
+            const exportData = Object.values(groupedByName).map(item => {
+                const count = item.count;
+                let tier = 1;
+                let bonus = BASE_BONUS;
+                if (count > 40) {
+                    tier = 3;
+                    bonus = BASE_BONUS * 0.75;
+                } else if (count > 25) {
+                    tier = 2;
+                    bonus = BASE_BONUS * 0.85;
+                }
+                return {
+                    nama: item.name,
+                    paspor: item.passport,
+                    jumlah_kesalahan: count,
+                    tier: tier,
+                    bonus_dibayar: bonus
+                };
+            });
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            const exportFileDefaultName = `rekap-bonus-${new Date().toISOString().split('T')[0]}.json`;
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('dataModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+            const detailModal = document.getElementById('detailModal');
+            if (event.target === detailModal) {
+                closeDetailModal();
+            }
+            const settingsModal = document.getElementById('settingsModal');
+            if (event.target === settingsModal) {
+                closeSettingsModal();
+            }
+        }
+
+        // SYNC FUNCTIONS
+        function openSettingsModal() {
+            const savedUrl = localStorage.getItem('errorDashboardSyncUrl');
+            if (savedUrl) document.getElementById('syncUrl').value = savedUrl;
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function saveSettings() {
+            const url = document.getElementById('syncUrl').value.trim();
+            if (url) {
+                localStorage.setItem('errorDashboardSyncUrl', url);
+                showPasteStatus('success', 'Sync URL berhasil disimpan!');
+                closeSettingsModal();
+            } else {
+                alert('Silakan masukkan URL yang valid!');
+            }
+        }
+
+        async function syncToGoogleSheets(isAuto = false) {
+            const syncUrl = localStorage.getItem('errorDashboardSyncUrl');
+            const syncBtn = document.getElementById('syncBtn');
+
+            if (!syncUrl) {
+                if (!isAuto) {
+                    alert('Silakan atur Google Apps Script URL di Settings terlebih dahulu!');
+                    openSettingsModal();
+                }
+                return;
+            }
+
+            // Tetap lakukan sinkronisasi meskipun data kosong (untuk menghapus data di Google Sheet)
+            // if (errorData.length === 0) {
+            //     if (!isAuto) alert('Tidak ada data yang bisa disinkronisasi!');
+            //     return;
+            // }
+
+            try {
+                if (syncBtn) {
+                    syncBtn.disabled = true;
+                    syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+                }
+                updateSyncStatus('syncing');
+
+                const response = await fetch(syncUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: errorData.map(({ selected, id, ...rest }) => rest) })
+                });
+
+                updateSyncStatus('success');
+                if (!isAuto) showPasteStatus('success', 'Data telah berhasil disinkronisasi!');
+
+            } catch (error) {
+                console.error('Sync error:', error);
+                updateSyncStatus('error');
+                if (!isAuto) showPasteStatus('error', 'Gagal sinkronisasi: ' + error.message);
+            } finally {
+                if (syncBtn) {
+                    syncBtn.disabled = false;
+                    syncBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sync to Sheets';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
